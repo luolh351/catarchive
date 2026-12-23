@@ -27,7 +27,7 @@
 
 <!-- 游客近况投稿（先审后显）：卡片式——猫名+时间一行、内容限2行、缩略图直显、底部操作行 -->
 <view class="panel" wx:if="{{noteSubs.length}}">
-  <view class="h">游客近况投稿（{{noteSubs.length}}）</view>
+  <view class="h">待审补充卡片（{{noteSubs.length}}）</view>
   <view class="ncard" wx:for="{{noteSubs}}" wx:key="id">
     <view class="nhead" bindtap="viewNoteSub" data-id="{{item.id}}">
       <view class="nname">{{item.catName || '未知猫咪'}}</view>
@@ -58,11 +58,16 @@
 <!-- 近况投稿详情层（仿投稿详情） -->
 <view wx:if="{{noteDetail}}" class="mask" bindtap="closeNoteSub">
   <view class="sheet" catchtap="stop">
-    <view class="sh">近况投稿详情</view>
+    <view class="sh">补充卡片审核</view>
     <view class="kv"><text>猫咪</text><view class="vw"><text class="val">{{noteDetail.catName || '未知'}}</text><text class="copy" catchtap="copySub" data-copy="{{noteDetail.catName}}">复制</text></view></view>
     <view class="kv col">
-      <view class="vhead"><text>近况内容</text><text class="copy" catchtap="copySub" data-copy="{{noteDetail.content}}">复制</text></view>
+      <view class="vhead"><text>提交原文</text><text class="copy" catchtap="copySub" data-copy="{{noteDetail.content}}">复制</text></view>
       <view class="vtext">{{noteDetail.content}}</view>
+    </view>
+    <view class="kv col">
+      <view class="vhead"><text>收录正文（可修改）</text></view>
+      <textarea class="ta" auto-height maxlength="500" value="{{noteEditedContent}}" bindinput="editNoteContent" placeholder="请核实正文，可保留原文或修改后收录" />
+      <view class="muted">请审核正文及配图，可直接保留原文，也可修改整理后收录。</view>
     </view>
     <view class="kv"><text>发生时间</text><view class="vw"><text class="val">{{noteDetail.occurredAt || '未填'}}</text></view></view>
     <view class="kv"><text>提交时间</text><view class="vw"><text class="val">{{noteDetail.ct}}</text></view></view>
@@ -77,7 +82,7 @@
     <view class="btns">
       <view class="mini" bindtap="rejectNoteSub" data-id="{{noteDetail.id}}">忽略</view>
       <view class="mini" bindtap="closeNoteSub">关闭</view>
-      <view class="mini primary" bindtap="approveNoteSub" data-id="{{noteDetail.id}}">通过</view>
+      <view class="mini primary" bindtap="approveNoteSub" data-id="{{noteDetail.id}}">审核并收录</view>
     </view>
   </view>
 </view>

@@ -40,6 +40,10 @@ exports.main = async (event) => {
   if (action !== 'approve' && action !== 'reject') return { ok: false, msg: '未知 action' };
   const id = typeof event.id === 'string' ? event.id : '';
   if (!id) return { ok: false, msg: '缺少投稿 id' };
+  const hasContent = event.content !== undefined;
+  if (action === 'approve' && hasContent && typeof event.content !== 'string') {
+    return { ok: false, msg: '正文格式错误' };
+  }
   const now = db.serverDate();
 
   // ---------- 拒绝：仅改状态（幂等：非 pending 直接返回） ----------
@@ -71,6 +75,9 @@ exports.main = async (event) => {
       if (!sub || !sub.data) { reason = 'NO_SUB'; throw new Error('tx_abort'); }
       if (sub.data.status !== 'pending') { reason = 'DUP'; throw new Error('tx_abort'); }
       const s = sub.data;
+      // 未传正文时兼容旧版管理台，保留原文；传入正文时允许不修改。
+      const text = (hasContent ? event.content : (s.content || '')).trim();
+      if (!text || text.length > 500) { reason = 'INVALID_CONTENT'; throw new Error('tx_abort'); }
       const catId = s.catId;
 
       // 猫须存在且公开
@@ -79,13 +86,13 @@ exports.main = async (event) => {
       if (!cat || !cat.data || cat.data.published === false) { reason = 'NO_CAT'; throw new Error('tx_abort'); }
 
       const imgs = (Array.isArray(s.photos) ? s.photos : []).filter(isRemote).slice(0, MAX_PHOTOS);
-      const text = (s.content || '').trim();
-      await tx.collection('cat_updates').add({ data: { catId, content: text, photos: imgs, createdAt: createTime, operatorOpenid: s.submitterOpenid || OPENID, viaSubmission: id } });
+      await tx.collection('cat_updates').add({ data: { catId, content: text, photos: imgs, createdAt: createTime, operatorOpenid: OPENID, viaSubmission: id } });
       await tx.collection('cats').doc(catId).update({ data: { updatedAt: now, operatorOpenid: OPENID } });
-      await tx.collection('update_submissions').doc(id).update({ data: { status: 'approved', reviewedAt: now, reviewerOpenid: OPENID } });
+      await tx.collection('update_submissions').doc(id).update({ data: { status: 'approved', reviewedAt: now, reviewerOpenid: OPENID, reviewedContent: text } });
       await tx.collection('admin_audit_logs').add({ data: { operatorOpenid: OPENID, action: 'updateSubmitApprove', target: catId, detail: text.slice(0, 50), createdAt: now } });
     });
   } catch (e) {
+    if (reason === 'INVALID_CONTENT') return { ok: false, msg: '正文不能为空，且最多500字' };
     if (reason === 'NO_SUB') return { ok: false, msg: '未找到该投稿' };
     if (reason === 'DUP') return { ok: true };   // 已被处理过，视为成功（幂等）
     if (reason === 'NO_CAT') return { ok: false, msg: '猫咪不存在或已归档，无法通过' };

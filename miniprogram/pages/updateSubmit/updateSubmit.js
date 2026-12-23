@@ -74,7 +74,7 @@ Page({
   save() {
     if (this.data.saving) return;   // 防重复提交
     const content = (this.data.content || '').trim();
-    if (!content) { wx.showToast({ title: '请填写近况内容', icon: 'none' }); return; }
+    if (!content) { wx.showToast({ title: '请填写卡片内容', icon: 'none' }); return; }
     this.setData({ saving: true });
     wx.showLoading({ title: '提交中', mask: true });
     service.submitUpdate(this.data.catId, content, this.data.photos, this.data.occurred).then(r => {
@@ -86,7 +86,7 @@ Page({
       }
       wx.showModal({
         title: '已提交',
-        content: '感谢你为校园猫档案出力！管理员审核通过后会展示在它的时间线里。',
+        content: '卡片已提交，文字和图片不会直接公开。管理员审核后，采纳的内容才会收录展示在猫咪档案中；管理员可按需修改整理。',
         showCancel: false,
         success: () => wx.navigateBack()
       });

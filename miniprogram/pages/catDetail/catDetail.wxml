@@ -96,6 +96,6 @@
   <view class="ufab" wx:if="{{!viewer}}" style="{{fabStyle}}"
         catchtouchstart="fabTouchStart" catchtouchmove="fabTouchMove" catchtouchend="fabTouchEnd">
     <text class="ui">＋</text>
-    <text class="ul">报近况</text>
+    <text class="ul">补充卡片</text>
   </view>
 </block>

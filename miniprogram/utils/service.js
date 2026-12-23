@@ -438,25 +438,29 @@ function listNoteSubmissions() {
   });
 }
 // 管理台：通过（写入该猫时间线，行为与管理员新增近况一致）或拒绝
-function handleNoteSubmission(action, id) {
+function handleNoteSubmission(action, id, content) {
   if (!useCloud()) {
     const list = loadStore(STORE_NOTE_SUBS, []);
     const i = list.findIndex(s => s.id === id && s.status === 'pending');
     if (i < 0) return Promise.resolve({ ok: false, msg: '未找到该投稿' });
     if (action === 'approve') {
       const s = list[i];
+      const reviewed = content === undefined ? (s.content || '') : content;
+      if (typeof reviewed !== 'string') return Promise.resolve({ ok: false, msg: '正文格式错误' });
+      const edited = reviewed.trim();
+      if (!edited || edited.length > 500) return Promise.resolve({ ok: false, msg: '正文不能为空，且最多500字' });
       const cat = MOCK_CATS.find(c => c.id === s.catId);
       if (!cat) return Promise.resolve({ ok: false, msg: '猫咪不存在或已归档' });
       const createdAt = s.occurredAt ? new Date(s.occurredAt + 'T00:00:00+08:00').getTime() : Date.now();
       const tl = cat.timeline = cat.timeline || [];
-      tl.unshift({ t: s.occurredAt || '刚刚', c: s.content, photos: s.photos || [], createdAt });
+      tl.unshift({ t: s.occurredAt || '刚刚', c: edited, photos: s.photos || [], createdAt });
       saveStore(STORE_CATS, MOCK_CATS);
     }
     list[i].status = action === 'approve' ? 'approved' : 'rejected';
     saveStore(STORE_NOTE_SUBS, list);
     return mockOk();
   }
-  return call('updateSubmitManage', { action, id });
+  return call('updateSubmitManage', { action, id, content });
 }
 
 // ---------- 管理员：名单（mock） ----------

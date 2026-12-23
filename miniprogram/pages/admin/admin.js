@@ -525,7 +525,10 @@ Page({
   viewNoteSub(e) {
     const id = e.currentTarget.dataset.id;
     const s = (this.data.noteSubs || []).find(x => x.id === id);
-    if (s) this.setData({ noteDetail: s });
+    if (s) this.setData({ noteDetail: s, noteEditedContent: s.content || '' });
+  },
+  editNoteContent(e) {
+    this.setData({ noteEditedContent: e.detail.value || '' });
   },
   closeNoteSub() {
     this.setData({ noteDetail: null });
@@ -533,11 +536,18 @@ Page({
   // 通过：写入该猫时间线（发生时间规则与管理员新增近况一致）；拒绝：仅标记
   approveNoteSub(e) {
     const id = e.currentTarget.dataset.id;
+    const detail = this.data.noteDetail;
+    const content = (this.data.noteEditedContent || '').trim();
+    if (!detail || detail.id !== id) return;
+    if (!content || content.length > 500) {
+      wx.showToast({ title: '正文不能为空且最多500字', icon: 'none' });
+      return;
+    }
     wx.showModal({
-      title: '通过近况', content: '通过后将展示在该猫咪的档案时间线里，确定？',
+      title: '审核并收录', content: '请确认已审核正文及配图。当前正文和已审核配图将展示在猫咪档案中，确定收录？',
       success: res => {
         if (!res.confirm) return;
-        this.runOperation(() => service.handleNoteSubmission('approve', id), () => {
+        this.runOperation(() => service.handleNoteSubmission('approve', id, content), () => {
           this.setData({ noteDetail: null });
           this.loadData();
         });

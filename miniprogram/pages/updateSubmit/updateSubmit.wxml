@@ -1,8 +1,8 @@
 <!-- 游客报告近况（先审后显）：提交进入待审核，管理员通过后展示在猫咪时间线 -->
 <view class="field">
-  <view class="lab" wx:if="{{catName}}">你在看「{{catName}}」的近况？告诉我们！</view>
-  <view class="lab" wx:else>看到的近况</view>
-  <textarea class="ta" auto-height placeholder="如：今天下午在二食堂门口见到它，精神不错，有人在喂" value="{{content}}" bindinput="onInput" maxlength="500" />
+  <view class="lab" wx:if="{{catName}}">为「{{catName}}」补充卡片资料</view>
+  <view class="lab" wx:else>补充卡片资料</view>
+  <textarea class="ta" auto-height placeholder="请仅补充猫咪状态、目击时间及位置，便于管理；请勿填写社交聊天、个人日记等无关内容。" value="{{content}}" bindinput="onInput" maxlength="500" />
   <view class="count">{{content.length}}/500</view>
 </view>
 
@@ -33,7 +33,7 @@
   </picker>
 </view>
 
-<view class="muted">提交后由管理员审核，通过后才会展示在档案时间线。请填写真实见闻，勿提交无关内容。</view>
+<view class="muted">提交的文字和图片不会直接公开，需由管理员审核后，才能收录展示在猫咪档案中。管理员可按需修改整理，请填写真实观察。</view>
 
-<view class="save {{saving?'disabled':''}}" bindtap="save">{{saving ? '提交中…' : '提交近况'}}</view>
+<view class="save {{saving?'disabled':''}}" bindtap="save">{{saving ? '提交中…' : '提交卡片'}}</view>
 <view class="cancel" bindtap="cancel">取消</view>
